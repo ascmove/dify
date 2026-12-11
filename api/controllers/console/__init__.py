@@ -34,6 +34,7 @@ for module_name in RESOURCE_MODULES:
 # Import other controllers
 from . import (
     apikey,
+    auto_setup,
     extension,
     feature,
     human_input_form,
@@ -149,6 +150,7 @@ __all__ = [
     "apikey",
     "app",
     "audio",
+    "auto_setup",
     "banner",
     "billing",
     "bp",

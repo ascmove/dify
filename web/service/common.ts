@@ -70,6 +70,9 @@ export const fetchInitValidateStatus = (): Promise<InitValidateStatusResponse> =
   return get<InitValidateStatusResponse>('/init')
 }
 
+export const autoInstall = () => post<CommonResponse>('/auto-install')
+export const autoLogin = () => post<CommonResponse>('/auto-login')
+
 export const fetchSetupStatus = (): Promise<SetupStatusResponse> => {
   return get<SetupStatusResponse>('/setup')
 }

@@ -175,6 +175,7 @@ class SystemFeatureModel(BaseModel):
     webapp_auth: WebAppAuthModel = WebAppAuthModel()
     plugin_installation_permission: PluginInstallationPermissionModel = PluginInstallationPermissionModel()
     enable_change_email: bool = True
+    enable_auto_setup: bool = False
     plugin_manager: PluginManagerModel = PluginManagerModel()
     trial_models: list[str] = []
     enable_creators_platform: bool = False
@@ -249,6 +250,8 @@ class FeatureService:
 
     @classmethod
     def _fulfill_system_params_from_env(cls, system_features: SystemFeatureModel):
+        system_features.enable_auto_setup = dify_config.AUTO_SETUP_ENABLED
+        system_features.enable_change_email = not dify_config.AUTO_SETUP_ENABLED
         system_features.enable_email_code_login = dify_config.ENABLE_EMAIL_CODE_LOGIN
         system_features.enable_email_password_login = dify_config.ENABLE_EMAIL_PASSWORD_LOGIN
         system_features.enable_social_oauth_login = dify_config.ENABLE_SOCIAL_OAUTH_LOGIN

@@ -826,6 +826,17 @@ class AccountService:
         return token
 
     @staticmethod
+    def get_first_owner_account() -> Account | None:
+        """Resolve the earliest owner membership for an existing classroom deployment."""
+        return db.session.scalar(
+            select(Account)
+            .join(TenantAccountJoin, TenantAccountJoin.account_id == Account.id)
+            .where(TenantAccountJoin.role == TenantAccountRole.OWNER)
+            .order_by(TenantAccountJoin.created_at.asc(), TenantAccountJoin.id.asc())
+            .limit(1)
+        )
+
+    @staticmethod
     def get_account_by_email_with_case_fallback(email: str) -> Account | None:
         """
         Retrieve an account by email and fall back to the lowercase email if the original lookup fails.

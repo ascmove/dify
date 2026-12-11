@@ -39,6 +39,7 @@ export type SystemFeatures = {
   sso_enforced_for_web: boolean
   sso_enforced_for_web_protocol: SSOProtocol | ''
   enable_marketplace: boolean
+  enable_auto_setup?: boolean
   enable_change_email: boolean
   enable_email_code_login: boolean
   enable_email_password_login: boolean
@@ -81,6 +82,7 @@ export const defaultSystemFeatures: SystemFeatures = {
   sso_enforced_for_web: false,
   sso_enforced_for_web_protocol: '',
   enable_marketplace: false,
+  enable_auto_setup: false,
   enable_change_email: false,
   enable_email_code_login: false,
   enable_email_password_login: false,

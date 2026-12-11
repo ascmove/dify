@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from typing import Literal
 
 from flask import request
@@ -6,6 +7,7 @@ from sqlalchemy import select
 
 from configs import dify_config
 from controllers.fastopenapi import console_router
+from extensions.ext_redis import redis_client
 from libs.helper import EmailStr, extract_remote_ip
 from libs.password import valid_password
 from models.model import DifySetup, db
@@ -76,27 +78,33 @@ def setup_system(payload: SetupRequestPayload) -> SetupResponse:
     Access is restricted by deployment mode (`SELF_HOSTED`), one-time setup guards,
     and init-password validation rather than user session authentication.
     """
-    if get_setup_status():
-        raise AlreadySetupError()
-
-    tenant_count = TenantService.get_tenant_count()
-    if tenant_count > 0:
-        raise AlreadySetupError()
-
-    if not get_init_validate_status():
-        raise NotInitValidateError()
-
-    normalized_email = payload.email.lower()
-
-    RegisterService.setup(
-        email=normalized_email,
-        name=payload.name,
-        password=payload.password,
-        ip_address=extract_remote_ip(request),
-        language=payload.language,
-    )
-
+    initialize_system(payload)
     return SetupResponse(result="success")
+
+
+def initialize_system(payload: SetupRequestPayload, *, automatic: bool = False) -> None:
+    """Serialize manual and automatic first visits before checking for an existing installation."""
+    lock = redis_client.lock("console:setup", timeout=120) if dify_config.AUTO_SETUP_ENABLED else nullcontext()
+    with lock:
+        if get_setup_status():
+            raise AlreadySetupError()
+
+        tenant_count = TenantService.get_tenant_count()
+        if tenant_count > 0:
+            raise AlreadySetupError()
+
+        if not automatic and not get_init_validate_status():
+            raise NotInitValidateError()
+
+        normalized_email = payload.email.lower()
+
+        RegisterService.setup(
+            email=normalized_email,
+            name=payload.name,
+            password=payload.password,
+            ip_address=extract_remote_ip(request),
+            language=payload.language,
+        )
 
 
 def get_setup_status() -> DifySetup | bool | None:

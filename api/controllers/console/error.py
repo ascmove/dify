@@ -28,6 +28,24 @@ class InitValidateFailedError(BaseHTTPException):
     code = 401
 
 
+class AutoSetupDisabledError(BaseHTTPException):
+    error_code = "auto_setup_disabled"
+    description = "Automatic setup is not enabled on this deployment."
+    code = 403
+
+
+class AutoSetupAccountNotFoundError(BaseHTTPException):
+    error_code = "auto_setup_account_not_found"
+    description = "No account is available for automatic login. Run the automatic installation first."
+    code = 404
+
+
+class CredentialChangeDisabledError(BaseHTTPException):
+    error_code = "credential_change_disabled"
+    description = "Changing the account email or password is disabled on this deployment."
+    code = 403
+
+
 class AccountNotLinkTenantError(BaseHTTPException):
     error_code = "account_not_link_tenant"
     description = "Account not link tenant."

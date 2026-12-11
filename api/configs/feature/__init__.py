@@ -64,6 +64,29 @@ class SecurityConfig(BaseSettings):
         default=False,
     )
 
+    AUTO_SETUP_ENABLED: bool = Field(
+        description="Whether to enable automatic admin setup and login. "
+        "Intended for classroom/demo environments only: when enabled, the console exposes unauthenticated "
+        "auto-install and auto-login endpoints, so anyone reaching the deployment enters as the admin.",
+        default=False,
+    )
+
+    AUTO_SETUP_ADMIN_NAME: str = Field(
+        description="Name of the admin account created by the automatic setup flow",
+        default="Athena",
+    )
+
+    AUTO_SETUP_ADMIN_EMAIL: str = Field(
+        description="Email of the admin account created by the automatic setup flow",
+        default="try@edu.cn",
+    )
+
+    AUTO_SETUP_ADMIN_PASSWORD: str = Field(
+        description="Password of the admin account created by the automatic setup flow. "
+        "Must satisfy the console password policy (letters and numbers, at least 8 characters).",
+        default="DifyAdmin123456",
+    )
+
     ADMIN_API_KEY_ENABLE: bool = Field(
         description="Whether to enable admin api key for authentication",
         default=False,
